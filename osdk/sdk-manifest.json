@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-security-toolkit-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSecurityToolkit",
+  "ontologySha256": "5ad2b3061509bae434f629d720c1b1150dcb119700569d2e9be8b3fd67ccb006",
+  "ontologyMetadataSha256": "dfe2daaf3efc3bc9c2fd9fc4d68d0f0c789f4be5fa7e145531078a90ecc3d9fc",
+  "sdkTreeSha256": "7fd3b7304761afd6f3cb5a5bf101ee77af4a48dcd94784e3a0e339f07468c654",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "487316ec5a7def0fe1092da94b5468aadebf0f3018caa870c16444fdfb5853fd"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "9639893e578793b8af013a9fdb271457450cdc8d645388ab6fb11720073f2ba7"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d6d60768522584a77ad2aff12e8e0644e70c01df7c7334f9c457002cf72f9250"
+    },
+    {
+      "path": "sdk/ontology/actions/approveScanTarget.ts",
+      "sha256": "260e55f84dd7fc87175e720afc052df87d113aa2d4c12d1922df1fa271d83743"
+    },
+    {
+      "path": "sdk/ontology/actions/initiatePacketDissect.ts",
+      "sha256": "0075d56a10af9886f2390958e2914b33365d16d7d3c2129da7659ce0ea803de9"
+    },
+    {
+      "path": "sdk/ontology/actions/registerIoProvider.ts",
+      "sha256": "113054507db705e43f8bbf48635ee0cf9b88f77e99b58584d24aafe54d1307d5"
+    },
+    {
+      "path": "sdk/ontology/actions/replayHttpRequest.ts",
+      "sha256": "d9d33a463ec3d0f09c4d2978050d99579a95eb77ff698cc7ed97714d36b0291c"
+    },
+    {
+      "path": "sdk/ontology/actions/revokeScanApproval.ts",
+      "sha256": "839e8e4dd6736124591004448a84d55b1e10805ff0218623611e6eb1ef52621b"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "4de31684296b49b113610141bf8a8a7d342ccbf16126fedb35e04c663535faee"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "1ff57750cecbb924c0c077f71aba10c0ee9462c95d908d4db6415d9421580ca0"
+    },
+    {
+      "path": "sdk/ontology/objects/DissectResult.ts",
+      "sha256": "1957ca94cbb5bd6343929a183cf23b440b781f2bda7239d7baf6691fc267b6aa"
+    },
+    {
+      "path": "sdk/ontology/objects/HttpRequestRecord.ts",
+      "sha256": "91fc7b4fab6df7a2fef857db1328867c1a374b1331d0fa4872e715e3b54b84f2"
+    },
+    {
+      "path": "sdk/ontology/objects/IoProvider.ts",
+      "sha256": "c101c4a71410d0de057738271959453daef56a7a40c0797e39c5ddaf07240f85"
+    },
+    {
+      "path": "sdk/ontology/objects/PacketCapture.ts",
+      "sha256": "5941fd9afb3cf5e4c15100ce1a2f83229bc26fedabbc2001c342ad113e2d244f"
+    },
+    {
+      "path": "sdk/ontology/objects/ScanPolicy.ts",
+      "sha256": "3e177e66362c02a13b30d96bb564bfcb581ca2faeef815f42c4496ce8c8772c0"
+    },
+    {
+      "path": "sdk/ontology/objects/ScanTarget.ts",
+      "sha256": "ab4f2a7550b24b97831c2eae9fdc23ee432b65fcfa500faa3fe2bf1922f89436"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
