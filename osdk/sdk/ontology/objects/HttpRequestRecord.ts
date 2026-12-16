@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IoProvider } from './IoProvider.js';
-import type { ScanPolicy } from './ScanPolicy.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,34 @@ import type {
 
 export namespace HttpRequestRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'mitmUpstream'
-    | 'replayCount'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'replayable'
+    | 'repositoryAnchorId'
     | 'requestMethod'
-    | 'requestPath'
-    | 'responseStatus'
+    | 'requestUrl'
+    | 'responseStatusCode'
+    | 'responseTimeMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingPolicy: $SingleLinkAccessor<ScanPolicy>;
-    readonly injectedProviders: IoProvider.ObjectSet;
+    readonly providers: IoProvider.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +78,27 @@ export namespace HttpRequestRecord {
     /**
      *   property status: active
      *
-     *   display name: 'MitmUpstream'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly mitmUpstream: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReplayCount'
+     *   display name: 'RecordedAt'
      */
-    readonly replayCount: $PropType['integer'] | undefined;
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Replayable'
+     */
+    readonly replayable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +108,21 @@ export namespace HttpRequestRecord {
     /**
      *   property status: active
      *
-     *   display name: 'RequestPath'
+     *   display name: 'RequestUrl'
      */
-    readonly requestPath: $PropType['string'] | undefined;
+    readonly requestUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseStatus'
+     *   display name: 'ResponseStatusCode'
      */
-    readonly responseStatus: $PropType['integer'] | undefined;
+    readonly responseStatusCode: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseTimeMs'
+     */
+    readonly responseTimeMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +165,7 @@ export interface HttpRequestRecord extends $ObjectTypeDefinition {
     strictProps: HttpRequestRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HttpRequestRecord';
-    description: 'An individual HTTP request analyzed or replayed through the sec.http namespace.';
+    description: 'An analyzed HTTP request captured or replayed via sec.http for inspection and repeat configuration.';
     displayName: 'HTTP Request Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +174,24 @@ export interface HttpRequestRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPolicy: $ObjectMetadata.Link<ScanPolicy, false>;
-      injectedProviders: $ObjectMetadata.Link<IoProvider, true>;
+      providers: $ObjectMetadata.Link<IoProvider, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,15 +225,27 @@ export interface HttpRequestRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MitmUpstream'
+       *   display name: 'OntologyVerificationState'
        */
-      mitmUpstream: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReplayCount'
+       *   display name: 'RecordedAt'
        */
-      replayCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Replayable'
+       */
+      replayable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +255,21 @@ export interface HttpRequestRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequestPath'
+       *   display name: 'RequestUrl'
        */
-      requestPath: $PropertyDef<'string', 'nullable', 'single'>;
+      requestUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseStatus'
+       *   display name: 'ResponseStatusCode'
        */
-      responseStatus: $PropertyDef<'integer', 'nullable', 'single'>;
+      responseStatusCode: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseTimeMs'
+       */
+      responseTimeMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

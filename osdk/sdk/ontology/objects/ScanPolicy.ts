@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScanTarget } from './ScanTarget.js';
-import type { HttpRequestRecord } from './HttpRequestRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,20 +18,21 @@ import type {
 export namespace ScanPolicy {
   export type PropertyKeys =
     | 'approvalRequired'
-    | 'capabilityBleScan'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'policyEffectiveFrom'
-    | 'policyId'
+    | 'ontologyVerificationState'
+    | 'policyName'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatedRequests: HttpRequestRecord.ObjectSet;
-    readonly targetedTargets: $SingleLinkAccessor<ScanTarget>;
+    readonly target: $SingleLinkAccessor<ScanTarget>;
   }
 
   export interface Props {
@@ -45,9 +45,9 @@ export namespace ScanPolicy {
     /**
      *   property status: active
      *
-     *   display name: 'CapabilityBleScan'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capabilityBleScan: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +81,27 @@ export namespace ScanPolicy {
     /**
      *   property status: active
      *
-     *   display name: 'PolicyEffectiveFrom'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly policyEffectiveFrom: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PolicyId'
+     *   display name: 'PolicyName'
      */
-    readonly policyId: $PropType['string'] | undefined;
+    readonly policyName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +144,7 @@ export interface ScanPolicy extends $ObjectTypeDefinition {
     strictProps: ScanPolicy.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScanPolicy';
-    description: 'A policy gate governing whether active scanning is permitted against a target network.';
+    description: 'Policy gate controlling whether active network connections are permitted for a given scan target.';
     displayName: 'Scan Policy';
     icon: {
       type: 'blueprint';
@@ -141,14 +153,13 @@ export interface ScanPolicy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatedRequests: $ObjectMetadata.Link<HttpRequestRecord, true>;
-      targetedTargets: $ObjectMetadata.Link<ScanTarget, false>;
+      target: $ObjectMetadata.Link<ScanTarget, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,9 +174,9 @@ export interface ScanPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapabilityBleScan'
+       *   display name: 'CanonicalTargetId'
        */
-      capabilityBleScan: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +210,27 @@ export interface ScanPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PolicyEffectiveFrom'
+       *   display name: 'OntologyVerificationState'
        */
-      policyEffectiveFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PolicyId'
+       *   display name: 'PolicyName'
        */
-      policyId: $PropertyDef<'string', 'nullable', 'single'>;
+      policyName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

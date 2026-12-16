@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerIoProvider {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    closeSupported: {
-      displayName: 'CloseSupported';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    connectionOpen: {
-      displayName: 'ConnectionOpen';
+    active: {
+      displayName: 'Active';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,23 +53,35 @@ export namespace registerIoProvider {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    providerName: {
+      displayName: 'ProviderName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     providerType: {
       displayName: 'ProviderType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recvSupported: {
-      displayName: 'RecvSupported';
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
     };
-    sendSupported: {
-      displayName: 'SendSupported';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +98,12 @@ export namespace registerIoProvider {
   };
 
   /**
-   * Registers a new IO provider implementation (jvm, node, or fake) for use by scan and HTTP operations.
+   * Register a new IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection.
    */
   export interface Params {
-    readonly closeSupported?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly active: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly connectionOpen: ActionParam.PrimitiveType<'boolean'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +115,15 @@ export namespace registerIoProvider {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly providerName: ActionParam.PrimitiveType<'string'>;
+
     readonly providerType: ActionParam.PrimitiveType<'string'>;
 
-    readonly recvSupported?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sendSupported: ActionParam.PrimitiveType<'boolean'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerIoProvider {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new IO provider implementation (jvm, node, or fake) for use by scan and HTTP operations.
+     * Register a new IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerIoProvider.Params,
@@ -132,29 +148,31 @@ export namespace registerIoProvider {
 }
 
 /**
- * Registers a new IO provider implementation (jvm, node, or fake) for use by scan and HTTP operations.
+ * Register a new IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [closeSupported]
- * @param {ActionParam.PrimitiveType<"boolean">} connectionOpen
+ * @param {ActionParam.PrimitiveType<"boolean">} active
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} providerName
  * @param {ActionParam.PrimitiveType<"string">} providerType
- * @param {ActionParam.PrimitiveType<"boolean">} [recvSupported]
- * @param {ActionParam.PrimitiveType<"boolean">} sendSupported
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerIoProvider extends ActionDefinition<registerIoProvider.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerIoProvider';
-    description: 'Registers a new IO provider implementation (jvm, node, or fake) for use by scan and HTTP operations.';
+    description: 'Register a new IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection.';
     displayName: 'Register IO Provider';
     modifiedEntities: {
       IoProvider: {

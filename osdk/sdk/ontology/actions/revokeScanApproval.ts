@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeScanApproval {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,16 +59,34 @@ export namespace revokeScanApproval {
       nullable: true;
       type: 'timestamp';
     };
-    portRange: {
-      displayName: 'PortRange';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    portRangeEnd: {
+      displayName: 'PortRangeEnd';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    portRangeStart: {
+      displayName: 'PortRangeStart';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     scanApproved: {
       displayName: 'ScanApproved';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     updatedAt: {
@@ -80,9 +104,11 @@ export namespace revokeScanApproval {
   };
 
   /**
-   * Sets the scanApproved flag to false, blocking further active scanning against the target.
+   * Remove scan approval from a target, reverting it to deny-by-default posture.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,9 +123,15 @@ export namespace revokeScanApproval {
 
     readonly lastScanTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly portRange: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scanApproved: ActionParam.PrimitiveType<'boolean'>;
+    readonly portRangeEnd: ActionParam.PrimitiveType<'integer'>;
+
+    readonly portRangeStart: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scanApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace revokeScanApproval {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets the scanApproved flag to false, blocking further active scanning against the target.
+     * Remove scan approval from a target, reverting it to deny-by-default posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeScanApproval.Params,
@@ -124,12 +156,13 @@ export namespace revokeScanApproval {
 }
 
 /**
- * Sets the scanApproved flag to false, blocking further active scanning against the target.
+ * Remove scan approval from a target, reverting it to deny-by-default posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -137,15 +170,18 @@ export namespace revokeScanApproval {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} hostAddress
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastScanTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} portRange
- * @param {ActionParam.PrimitiveType<"boolean">} scanApproved
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} portRangeEnd
+ * @param {ActionParam.PrimitiveType<"integer">} portRangeStart
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [scanApproved]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeScanApproval extends ActionDefinition<revokeScanApproval.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeScanApproval';
-    description: 'Sets the scanApproved flag to false, blocking further active scanning against the target.';
+    description: 'Remove scan approval from a target, reverting it to deny-by-default posture.';
     displayName: 'Revoke Scan Approval';
     modifiedEntities: {
       ScanTarget: {

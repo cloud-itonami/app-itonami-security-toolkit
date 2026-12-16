@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DissectResult } from './DissectResult.js';
+import type { IoProvider } from './IoProvider.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,34 @@ import type {
 
 export namespace PacketCapture {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capturedAt'
-    | 'captureId'
+    | 'captureDurationMs'
+    | 'captureSource'
     | 'createdAt'
+    | 'dissected'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'frameCount'
     | 'governanceStatus'
-    | 'protocolBreakdown'
+    | 'ontologyVerificationState'
+    | 'packetCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly dissectResults: DissectResult.ObjectSet;
+    readonly providers: IoProvider.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,15 +55,27 @@ export namespace PacketCapture {
     /**
      *   property status: active
      *
-     *   display name: 'CaptureId'
+     *   display name: 'CaptureDurationMs'
      */
-    readonly captureId: $PropType['string'] | undefined;
+    readonly captureDurationMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CaptureSource'
+     */
+    readonly captureSource: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Dissected'
+     */
+    readonly dissected: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +97,27 @@ export namespace PacketCapture {
     /**
      *   property status: active
      *
-     *   display name: 'FrameCount'
-     */
-    readonly frameCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProtocolBreakdown'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly protocolBreakdown: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PacketCount'
+     */
+    readonly packetCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +160,7 @@ export interface PacketCapture extends $ObjectTypeDefinition {
     strictProps: PacketCapture.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PacketCapture';
-    description: 'A captured pcap dataset containing raw network frames for protocol dissection.';
+    description: 'A captured pcap file or stream subject to protocol dissection via sec.pkt.';
     displayName: 'Packet Capture';
     icon: {
       type: 'blueprint';
@@ -139,18 +169,25 @@ export interface PacketCapture extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       dissectResults: $ObjectMetadata.Link<DissectResult, true>;
+      providers: $ObjectMetadata.Link<IoProvider, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,15 +197,27 @@ export interface PacketCapture extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CaptureId'
+       *   display name: 'CaptureDurationMs'
        */
-      captureId: $PropertyDef<'string', 'nullable', 'single'>;
+      captureDurationMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CaptureSource'
+       */
+      captureSource: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Dissected'
+       */
+      dissected: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +239,27 @@ export interface PacketCapture extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FrameCount'
-       */
-      frameCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProtocolBreakdown'
+       *   display name: 'OntologyVerificationState'
        */
-      protocolBreakdown: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PacketCount'
+       */
+      packetCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

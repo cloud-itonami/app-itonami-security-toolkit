@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.securitytoolkitscan.ontology
+(ontology cloud.itonami.securitytoolkit.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-security-toolkit")
-  (:iri-base "https://itonami.cloud/ns/security-toolkit-scan#")
+  (:iri-base "https://itonami.cloud/ns/security-toolkit#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :security-toolkit-scan/ScanTarget
+  (class :security-toolkit/ScanTarget
     (:extends [:kotoba/Resource])
-    (:implements [:security-toolkit-scan/DomainGovernedArtifact])
-    (:primary-key :security-toolkit-scan/entityId)
-    (:required [:security-toolkit-scan/entityId :security-toolkit-scan/hostAddress :security-toolkit-scan/portRange :security-toolkit-scan/scanApproved :security-toolkit-scan/lastScanTimestamp])
-    (:invariant "scanApproved must be true before any connect-scan operation targets this entity")
-    (:meaning "Policy gate invariant ensuring no active scan proceeds without explicit approval"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :security-toolkit/entityId)
+    (:required [:security-toolkit/entityId :security-toolkit/hostAddress :security-toolkit/portRangeStart :security-toolkit/portRangeEnd :security-toolkit/scanApproved :security-toolkit/lastScanTimestamp])
+    (:invariant "A ScanTarget must not have an active connection unless its associated ScanPolicy has approvalRequired set to false or the target's scanAppro")
+    (:meaning "Policy enforcement boundary"))
 
-  (class :security-toolkit-scan/PacketCapture
+  (class :security-toolkit/ScanPolicy
     (:extends [:kotoba/Resource])
-    (:implements [:security-toolkit-scan/DomainGovernedArtifact])
-    (:primary-key :security-toolkit-scan/entityId)
-    (:required [:security-toolkit-scan/entityId :security-toolkit-scan/captureId :security-toolkit-scan/frameCount :security-toolkit-scan/protocolBreakdown :security-toolkit-scan/capturedAt])
-    (:invariant "Every scan or HTTP operation must receive an IoProvider via injection; no raw socket or capture access is permitted without it")
-    (:meaning "Ensures ambient authority is never held by tool namespaces"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :security-toolkit/entityId)
+    (:required [:security-toolkit/entityId :security-toolkit/policyName :security-toolkit/approvalRequired :security-toolkit/statusLabel])
+    (:invariant "All network operations (open-conn, send, recv, close) must route through a registered IoProvider; no ambient authority or raw socket access")
+    (:meaning "Dependency injection seam"))
 
-  (class :security-toolkit-scan/HttpRequestRecord
+  (class :security-toolkit/PacketCapture
     (:extends [:kotoba/Resource])
-    (:implements [:security-toolkit-scan/DomainGovernedArtifact])
-    (:primary-key :security-toolkit-scan/entityId)
-    (:required [:security-toolkit-scan/entityId :security-toolkit-scan/requestMethod :security-toolkit-scan/requestPath :security-toolkit-scan/responseStatus :security-toolkit-scan/replayCount :security-toolkit-scan/mitmUpstream])
-    (:invariant "DissectResult must be a pure data structure with no mutable state or IO dependencies")
-    (:meaning "Guarantees dissection results are data-only EDN maps with no side effects"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :security-toolkit/entityId)
+    (:required [:security-toolkit/entityId :security-toolkit/captureSource :security-toolkit/packetCount :security-toolkit/captureDurationMs :security-toolkit/dissected :security-toolkit/capturedAt])
+    (:invariant "DissectResult must contain only structured EDN-compatible data (protocol layers, counts, byte totals) with no GUI state or side effects.")
+    (:meaning "Output data contract"))
 
-  (class :security-toolkit-scan/IoProvider
+  (class :security-toolkit/HttpRequestRecord
     (:extends [:kotoba/Resource])
-    (:implements [:security-toolkit-scan/DomainGovernedArtifact])
-    (:primary-key :security-toolkit-scan/entityId)
-    (:required [:security-toolkit-scan/entityId :security-toolkit-scan/providerType :security-toolkit-scan/connectionOpen :security-toolkit-scan/sendSupported :security-toolkit-scan/recvSupported :security-toolkit-scan/closeSupported])
-    (:invariant "replayCount must not exceed a configured maximum before requiring manual re-approval")
-    (:meaning "Tracks replay count to prevent unbounded request repetition"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :security-toolkit/entityId)
+    (:required [:security-toolkit/entityId :security-toolkit/requestMethod :security-toolkit/requestUrl :security-toolkit/responseStatusCode :security-toolkit/responseTimeMs :security-toolkit/replayable :security-toolkit/recordedAt])
+    (:invariant "An HttpRequestRecord may only be replayed if its replayable property is true and its associated IoProvider is active.")
+    (:meaning "Replay safety constraint"))
 
-  (class :security-toolkit-scan/ScanPolicy
+  (class :security-toolkit/IoProvider
     (:extends [:kotoba/Resource])
-    (:implements [:security-toolkit-scan/DomainGovernedArtifact])
-    (:primary-key :security-toolkit-scan/entityId)
-    (:required [:security-toolkit-scan/entityId :security-toolkit-scan/policyId :security-toolkit-scan/approvalRequired :security-toolkit-scan/capabilityBleScan :security-toolkit-scan/policyEffectiveFrom])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :security-toolkit/entityId)
+    (:required [:security-toolkit/entityId :security-toolkit/providerName :security-toolkit/providerType :security-toolkit/active :security-toolkit/registeredAt])
+    (:invariant "EgressPermitted must be false by default; it can only be set to true through an explicit ScanPolicy with approvalRequired satisfied.")
+    (:meaning "Network egress governance"))
+
+  (class :security-toolkit/DissectResult
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :security-toolkit/entityId)
+    (:required [:security-toolkit/entityId :security-toolkit/protocolLayers :security-toolkit/malformedPacketCount :security-toolkit/totalBytesAnalyzed :security-toolkit/dissectedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A policy gate governing whether active scanning is permitted against a target network."))
+    (:meaning "Output of protocol dissection on a PacketCapture, containing parsed Ethernet/IPv4/TCP/UDP layers as structured data."))
 
-  (class :security-toolkit-scan/DissectResult
-    (:extends [:kotoba/Resource])
-    (:implements [:security-toolkit-scan/DomainGovernedArtifact])
-    (:primary-key :security-toolkit-scan/entityId)
-    (:required [:security-toolkit-scan/entityId :security-toolkit-scan/dissectId :security-toolkit-scan/layerCount :security-toolkit-scan/topProtocol :security-toolkit-scan/dissectedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The output of protocol dissection on a packet capture, represented as an EDN map."))
+  (relation :security-toolkit/scanTargetHasPolicy
+    (:from :security-toolkit/ScanTarget)
+    (:to :security-toolkit/ScanPolicy)
+    (:foreign-key :security-toolkit/entityId))
 
-  (relation :security-toolkit-scan/scanTargetHasPolicy
-    (:from :security-toolkit-scan/ScanTarget)
-    (:to :security-toolkit-scan/ScanPolicy)
-    (:foreign-key :security-toolkit-scan/entityId))
+  (relation :security-toolkit/packetCaptureHasDissectResult
+    (:from :security-toolkit/PacketCapture)
+    (:to :security-toolkit/DissectResult)
+    (:foreign-key :security-toolkit/entityId))
 
-  (relation :security-toolkit-scan/scanTargetUsesProvider
-    (:from :security-toolkit-scan/ScanTarget)
-    (:to :security-toolkit-scan/IoProvider)
-    (:foreign-key :security-toolkit-scan/entityId))
+  (relation :security-toolkit/httpRequestUsesIoProvider
+    (:from :security-toolkit/HttpRequestRecord)
+    (:to :security-toolkit/IoProvider)
+    (:foreign-key :security-toolkit/entityId))
 
-  (relation :security-toolkit-scan/packetCaptureYieldsDissect
-    (:from :security-toolkit-scan/PacketCapture)
-    (:to :security-toolkit-scan/DissectResult)
-    (:foreign-key :security-toolkit-scan/entityId))
+  (relation :security-toolkit/scanTargetUsesIoProvider
+    (:from :security-toolkit/ScanTarget)
+    (:to :security-toolkit/IoProvider)
+    (:foreign-key :security-toolkit/entityId))
 
-  (relation :security-toolkit-scan/httpRequestUsesProvider
-    (:from :security-toolkit-scan/HttpRequestRecord)
-    (:to :security-toolkit-scan/IoProvider)
-    (:foreign-key :security-toolkit-scan/entityId))
+  (relation :security-toolkit/packetCaptureUsesIoProvider
+    (:from :security-toolkit/PacketCapture)
+    (:to :security-toolkit/IoProvider)
+    (:foreign-key :security-toolkit/entityId))
 
-  (relation :security-toolkit-scan/scanPolicyGatesHttpRequest
-    (:from :security-toolkit-scan/ScanPolicy)
-    (:to :security-toolkit-scan/HttpRequestRecord)
-    (:foreign-key :security-toolkit-scan/entityId))
+  (cross-relation :security-toolkit/securityToolkitToRepositoryAnchor
+    (:from :security-toolkit/ScanTarget)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :security-toolkit/repositoryAnchorId))
 
-  (action :security-toolkit-scan/approve-scan-target
-    (:target :security-toolkit-scan/ScanTarget)
+  (cross-relation :security-toolkit/securityToolkitToCanonicalParent
+    (:from :security-toolkit/ScanTarget)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :security-toolkit/canonicalTargetId))
+
+  (action :security-toolkit/approve-scan-target
+    (:target :security-toolkit/ScanTarget)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets the scanApproved flag to true on a scan target, satisfying the policy gate requirement before active scanning."))
+    (:meaning "Grant approval for active scanning on a scan target, satisfying the :approval-required policy gate."))
 
-  (action :security-toolkit-scan/initiate-packet-dissect
-    (:target :security-toolkit-scan/PacketCapture)
+  (action :security-toolkit/revoke-scan-approval
+    (:target :security-toolkit/ScanTarget)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers protocol dissection on a packet capture using the sec.pkt namespace, producing a DissectResult."))
+    (:meaning "Remove scan approval from a target, reverting it to deny-by-default posture."))
 
-  (action :security-toolkit-scan/replay-http-request
-    (:target :security-toolkit-scan/HttpRequestRecord)
+  (action :security-toolkit/initiate-packet-dissect
+    (:target :security-toolkit/PacketCapture)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Increments the replayCount on an HTTP request record and dispatches the request through the injected IO provider."))
+    (:meaning "Trigger protocol dissection on a packet capture using sec.pkt dissect pipeline."))
 
-  (action :security-toolkit-scan/register-io-provider
-    (:target :security-toolkit-scan/IoProvider)
+  (action :security-toolkit/register-io-provider
+    (:target :security-toolkit/IoProvider)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new IO provider implementation (jvm, node, or fake) for use by scan and HTTP operations."))
+    (:meaning "Register a new IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection."))
 
-  (action :security-toolkit-scan/revoke-scan-approval
-    (:target :security-toolkit-scan/ScanTarget)
+  (action :security-toolkit/replay-http-request
+    (:target :security-toolkit/HttpRequestRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets the scanApproved flag to false, blocking further active scanning against the target."))
+    (:meaning "Replay or repeat a recorded HTTP request through the configured IO provider for analysis."))
 
 )

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace replayHttpRequest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,17 +47,29 @@ export namespace replayHttpRequest {
       nullable: false;
       type: 'string';
     };
-    mitmUpstream: {
-      displayName: 'MitmUpstream';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    replayCount: {
-      displayName: 'ReplayCount';
+    recordedAt: {
+      displayName: 'RecordedAt';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    replayable: {
+      displayName: 'Replayable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     requestMethod: {
       displayName: 'RequestMethod';
@@ -59,17 +77,23 @@ export namespace replayHttpRequest {
       nullable: false;
       type: 'string';
     };
-    requestPath: {
-      displayName: 'RequestPath';
+    requestUrl: {
+      displayName: 'RequestUrl';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    responseStatus: {
-      displayName: 'ResponseStatus';
+    responseStatusCode: {
+      displayName: 'ResponseStatusCode';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    responseTimeMs: {
+      displayName: 'ResponseTimeMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +110,11 @@ export namespace replayHttpRequest {
   };
 
   /**
-   * Increments the replayCount on an HTTP request record and dispatches the request through the injected IO provider.
+   * Replay or repeat a recorded HTTP request through the configured IO provider for analysis.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +125,21 @@ export namespace replayHttpRequest {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly mitmUpstream?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly replayCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly replayable?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly requestMethod: ActionParam.PrimitiveType<'string'>;
 
-    readonly requestPath: ActionParam.PrimitiveType<'string'>;
+    readonly requestUrl: ActionParam.PrimitiveType<'string'>;
 
-    readonly responseStatus: ActionParam.PrimitiveType<'integer'>;
+    readonly responseStatusCode: ActionParam.PrimitiveType<'integer'>;
+
+    readonly responseTimeMs?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace replayHttpRequest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Increments the replayCount on an HTTP request record and dispatches the request through the injected IO provider.
+     * Replay or repeat a recorded HTTP request through the configured IO provider for analysis.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: replayHttpRequest.Params,
@@ -132,29 +164,33 @@ export namespace replayHttpRequest {
 }
 
 /**
- * Increments the replayCount on an HTTP request record and dispatches the request through the injected IO provider.
+ * Replay or repeat a recorded HTTP request through the configured IO provider for analysis.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [mitmUpstream]
- * @param {ActionParam.PrimitiveType<"integer">} [replayCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [replayable]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} requestMethod
- * @param {ActionParam.PrimitiveType<"string">} requestPath
- * @param {ActionParam.PrimitiveType<"integer">} responseStatus
+ * @param {ActionParam.PrimitiveType<"string">} requestUrl
+ * @param {ActionParam.PrimitiveType<"integer">} responseStatusCode
+ * @param {ActionParam.PrimitiveType<"double">} [responseTimeMs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface replayHttpRequest extends ActionDefinition<replayHttpRequest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'replayHttpRequest';
-    description: 'Increments the replayCount on an HTTP request record and dispatches the request through the injected IO provider.';
+    description: 'Replay or repeat a recorded HTTP request through the configured IO provider for analysis.';
     displayName: 'Replay HTTP Request';
     modifiedEntities: {
       HttpRequestRecord: {

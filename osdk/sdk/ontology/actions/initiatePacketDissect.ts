@@ -11,14 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiatePacketDissect {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     capturedAt: {
       displayName: 'CapturedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    captureId: {
-      displayName: 'CaptureId';
+    captureDurationMs: {
+      displayName: 'CaptureDurationMs';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    captureSource: {
+      displayName: 'CaptureSource';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,6 +40,12 @@ export namespace initiatePacketDissect {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dissected: {
+      displayName: 'Dissected';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,22 +65,28 @@ export namespace initiatePacketDissect {
       nullable: false;
       type: 'string';
     };
-    frameCount: {
-      displayName: 'FrameCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    protocolBreakdown: {
-      displayName: 'ProtocolBreakdown';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    packetCount: {
+      displayName: 'PacketCount';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,14 +104,20 @@ export namespace initiatePacketDissect {
   };
 
   /**
-   * Triggers protocol dissection on a packet capture using the sec.pkt namespace, producing a DissectResult.
+   * Trigger protocol dissection on a packet capture using sec.pkt dissect pipeline.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly captureId: ActionParam.PrimitiveType<'string'>;
+    readonly captureDurationMs: ActionParam.PrimitiveType<'double'>;
+
+    readonly captureSource: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dissected?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +125,13 @@ export namespace initiatePacketDissect {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly frameCount: ActionParam.PrimitiveType<'integer'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly protocolBreakdown: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly packetCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace initiatePacketDissect {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers protocol dissection on a packet capture using the sec.pkt namespace, producing a DissectResult.
+     * Trigger protocol dissection on a packet capture using sec.pkt dissect pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiatePacketDissect.Params,
@@ -124,28 +156,32 @@ export namespace initiatePacketDissect {
 }
 
 /**
- * Triggers protocol dissection on a packet capture using the sec.pkt namespace, producing a DissectResult.
+ * Trigger protocol dissection on a packet capture using sec.pkt dissect pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
- * @param {ActionParam.PrimitiveType<"string">} captureId
+ * @param {ActionParam.PrimitiveType<"double">} captureDurationMs
+ * @param {ActionParam.PrimitiveType<"string">} captureSource
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [dissected]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} frameCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} protocolBreakdown
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} packetCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiatePacketDissect extends ActionDefinition<initiatePacketDissect.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiatePacketDissect';
-    description: 'Triggers protocol dissection on a packet capture using the sec.pkt namespace, producing a DissectResult.';
+    description: 'Trigger protocol dissection on a packet capture using sec.pkt dissect pipeline.';
     displayName: 'Initiate Packet Dissect';
     modifiedEntities: {
       PacketCapture: {

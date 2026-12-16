@@ -17,23 +17,32 @@ import type {
 
 export namespace DissectResult {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'dissectedAt'
-    | 'dissectId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'layerCount'
-    | 'topProtocol'
+    | 'malformedPacketCount'
+    | 'ontologyVerificationState'
+    | 'protocolLayers'
+    | 'repositoryAnchorId'
+    | 'totalBytesAnalyzed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceCapture: $SingleLinkAccessor<PacketCapture>;
+    readonly capture: $SingleLinkAccessor<PacketCapture>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,12 +55,6 @@ export namespace DissectResult {
      *   display name: 'DissectedAt'
      */
     readonly dissectedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DissectId'
-     */
-    readonly dissectId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +82,33 @@ export namespace DissectResult {
     /**
      *   property status: active
      *
-     *   display name: 'LayerCount'
+     *   display name: 'MalformedPacketCount'
      */
-    readonly layerCount: $PropType['integer'] | undefined;
+    readonly malformedPacketCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TopProtocol'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly topProtocol: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProtocolLayers'
+     */
+    readonly protocolLayers: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalBytesAnalyzed'
+     */
+    readonly totalBytesAnalyzed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface DissectResult extends $ObjectTypeDefinition {
     strictProps: DissectResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DissectResult';
-    description: 'The output of protocol dissection on a packet capture, represented as an EDN map.';
+    description: 'Output of protocol dissection on a PacketCapture, containing parsed Ethernet/IPv4/TCP/UDP layers as structured data.';
     displayName: 'Dissect Result';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface DissectResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceCapture: $ObjectMetadata.Link<PacketCapture, false>;
+      capture: $ObjectMetadata.Link<PacketCapture, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,12 +190,6 @@ export interface DissectResult extends $ObjectTypeDefinition {
        *   display name: 'DissectedAt'
        */
       dissectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DissectId'
-       */
-      dissectId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +217,33 @@ export interface DissectResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LayerCount'
+       *   display name: 'MalformedPacketCount'
        */
-      layerCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      malformedPacketCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TopProtocol'
+       *   display name: 'OntologyVerificationState'
        */
-      topProtocol: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProtocolLayers'
+       */
+      protocolLayers: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalBytesAnalyzed'
+       */
+      totalBytesAnalyzed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
