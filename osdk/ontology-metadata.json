@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-scan-target": {
       "apiName": "approve-scan-target",
-      "description": "Sets the scanApproved flag to true on a scan target, satisfying the policy gate requirement before active scanning.",
+      "description": "Grant approval for active scanning on a scan target, satisfying the :approval-required policy gate.",
       "displayName": "Approve Scan Target",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -118,13 +127,40 @@
           "required": false,
           "typeClasses": []
         },
-        "portRange": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PortRange",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "portRangeEnd": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PortRangeEnd",
           "required": true,
+          "typeClasses": []
+        },
+        "portRangeStart": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PortRangeStart",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "scanApproved": {
@@ -133,7 +169,7 @@
           },
           "description": "",
           "displayName": "ScanApproved",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +196,7 @@
     },
     "initiate-packet-dissect": {
       "apiName": "initiate-packet-dissect",
-      "description": "Triggers protocol dissection on a packet capture using the sec.pkt namespace, producing a DissectResult.",
+      "description": "Trigger protocol dissection on a packet capture using sec.pkt dissect pipeline.",
       "displayName": "Initiate Packet Dissect",
       "operations": [
         {
@@ -169,12 +205,30 @@
         }
       ],
       "parameters": {
-        "captureId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CaptureId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "captureDurationMs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CaptureDurationMs",
+          "required": true,
+          "typeClasses": []
+        },
+        "captureSource": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaptureSource",
           "required": true,
           "typeClasses": []
         },
@@ -194,6 +248,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "dissected": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Dissected",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -241,15 +304,6 @@
             }
           }
         },
-        "frameCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "FrameCount",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -285,13 +339,31 @@
             }
           }
         },
-        "protocolBreakdown": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProtocolBreakdown",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "packetCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PacketCount",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -318,7 +390,7 @@
     },
     "register-io-provider": {
       "apiName": "register-io-provider",
-      "description": "Registers a new IO provider implementation (jvm, node, or fake) for use by scan and HTTP operations.",
+      "description": "Register a new IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection.",
       "displayName": "Register IO Provider",
       "operations": [
         {
@@ -327,22 +399,22 @@
         }
       ],
       "parameters": {
-        "closeSupported": {
+        "active": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "CloseSupported",
-          "required": false,
+          "displayName": "Active",
+          "required": true,
           "typeClasses": []
         },
-        "connectionOpen": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ConnectionOpen",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -434,6 +506,24 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "providerName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProviderName",
+          "required": true,
+          "typeClasses": []
+        },
         "providerType": {
           "dataType": {
             "type": "string"
@@ -443,22 +533,22 @@
           "required": true,
           "typeClasses": []
         },
-        "recvSupported": {
+        "registeredAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "RecvSupported",
+          "displayName": "RegisteredAt",
           "required": false,
           "typeClasses": []
         },
-        "sendSupported": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SendSupported",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -485,7 +575,7 @@
     },
     "replay-http-request": {
       "apiName": "replay-http-request",
-      "description": "Increments the replayCount on an HTTP request record and dispatches the request through the injected IO provider.",
+      "description": "Replay or repeat a recorded HTTP request through the configured IO provider for analysis.",
       "displayName": "Replay HTTP Request",
       "operations": [
         {
@@ -494,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -583,21 +682,39 @@
             }
           }
         },
-        "mitmUpstream": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MitmUpstream",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "replayCount": {
+        "recordedAt": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "ReplayCount",
+          "displayName": "RecordedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "replayable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Replayable",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -610,22 +727,31 @@
           "required": true,
           "typeClasses": []
         },
-        "requestPath": {
+        "requestUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestPath",
+          "displayName": "RequestUrl",
           "required": true,
           "typeClasses": []
         },
-        "responseStatus": {
+        "responseStatusCode": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ResponseStatus",
+          "displayName": "ResponseStatusCode",
           "required": true,
+          "typeClasses": []
+        },
+        "responseTimeMs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ResponseTimeMs",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -652,7 +778,7 @@
     },
     "revoke-scan-approval": {
       "apiName": "revoke-scan-approval",
-      "description": "Sets the scanApproved flag to false, blocking further active scanning against the target.",
+      "description": "Remove scan approval from a target, reverting it to deny-by-default posture.",
       "displayName": "Revoke Scan Approval",
       "operations": [
         {
@@ -661,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -768,13 +903,40 @@
           "required": false,
           "typeClasses": []
         },
-        "portRange": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PortRange",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "portRangeEnd": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PortRangeEnd",
           "required": true,
+          "typeClasses": []
+        },
+        "portRangeStart": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PortRangeStart",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "scanApproved": {
@@ -783,7 +945,7 @@
           },
           "description": "",
           "displayName": "ScanApproved",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -811,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-security-toolkit under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DissectResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,11 +1084,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceCapture",
+          "apiName": "capture",
           "cardinality": "ONE",
-          "displayName": "sourceCapture",
+          "displayName": "capture",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PacketCapture.packet-capture-yields-dissect.DissectResult",
+          "linkTypeRid": "ri.PacketCapture.packet-capture-has-dissect-result.DissectResult",
           "objectTypeApiName": "PacketCapture",
           "status": "ACTIVE"
         }
@@ -943,7 +1097,7 @@
         "aliases": [],
         "apiName": "DissectResult",
         "datasources": [],
-        "description": "The output of protocol dissection on a packet capture, represented as an EDN map.",
+        "description": "Output of protocol dissection on a PacketCapture, containing parsed Ethernet/IPv4/TCP/UDP layers as structured data.",
         "displayName": "Dissect Result",
         "icon": {
           "color": "#2D72D2",
@@ -953,24 +1107,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DissectResult.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DissectResult.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dissectId": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DissectId",
-            "rid": "ri.DissectResult.dissectId",
+            "displayName": "CreatedAt",
+            "rid": "ri.DissectResult.createdAt",
             "status": {
               "type": "active"
             },
@@ -1037,24 +1191,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "layerCount": {
+          "malformedPacketCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "LayerCount",
-            "rid": "ri.DissectResult.layerCount",
+            "displayName": "MalformedPacketCount",
+            "rid": "ri.DissectResult.malformedPacketCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "topProtocol": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TopProtocol",
-            "rid": "ri.DissectResult.topProtocol",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DissectResult.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "protocolLayers": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProtocolLayers",
+            "rid": "ri.DissectResult.protocolLayers",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DissectResult.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalBytesAnalyzed": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalBytesAnalyzed",
+            "rid": "ri.DissectResult.totalBytesAnalyzed",
             "status": {
               "type": "active"
             },
@@ -1095,7 +1285,7 @@
     "HttpRequestRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1104,20 +1294,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "injectedProviders",
+          "apiName": "providers",
           "cardinality": "MANY",
-          "displayName": "injectedProviders",
-          "linkTypeRid": "ri.HttpRequestRecord.http-request-uses-provider.IoProvider",
+          "displayName": "providers",
+          "linkTypeRid": "ri.HttpRequestRecord.http-request-uses-io-provider.IoProvider",
           "objectTypeApiName": "IoProvider",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governingPolicy",
-          "cardinality": "ONE",
-          "displayName": "governingPolicy",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ScanPolicy.scan-policy-gates-http-request.HttpRequestRecord",
-          "objectTypeApiName": "ScanPolicy",
           "status": "ACTIVE"
         }
       ],
@@ -1125,7 +1306,7 @@
         "aliases": [],
         "apiName": "HttpRequestRecord",
         "datasources": [],
-        "description": "An individual HTTP request analyzed or replayed through the sec.http namespace.",
+        "description": "An analyzed HTTP request captured or replayed via sec.http for inspection and repeat configuration.",
         "displayName": "HTTP Request Record",
         "icon": {
           "color": "#2D72D2",
@@ -1135,6 +1316,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HttpRequestRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1195,24 +1388,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mitmUpstream": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MitmUpstream",
-            "rid": "ri.HttpRequestRecord.mitmUpstream",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HttpRequestRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "replayCount": {
+          "recordedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "ReplayCount",
-            "rid": "ri.HttpRequestRecord.replayCount",
+            "displayName": "RecordedAt",
+            "rid": "ri.HttpRequestRecord.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "replayable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Replayable",
+            "rid": "ri.HttpRequestRecord.replayable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HttpRequestRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1231,24 +1448,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestPath": {
+          "requestUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequestPath",
-            "rid": "ri.HttpRequestRecord.requestPath",
+            "displayName": "RequestUrl",
+            "rid": "ri.HttpRequestRecord.requestUrl",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "responseStatus": {
+          "responseStatusCode": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ResponseStatus",
-            "rid": "ri.HttpRequestRecord.responseStatus",
+            "displayName": "ResponseStatusCode",
+            "rid": "ri.HttpRequestRecord.responseStatusCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "responseTimeMs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ResponseTimeMs",
+            "rid": "ri.HttpRequestRecord.responseTimeMs",
             "status": {
               "type": "active"
             },
@@ -1289,7 +1518,7 @@
     "IoProvider": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1298,21 +1527,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetedTargets",
+          "apiName": "request",
           "cardinality": "ONE",
-          "displayName": "targetedTargets",
+          "displayName": "request",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ScanTarget.scan-target-uses-provider.IoProvider",
+          "linkTypeRid": "ri.HttpRequestRecord.http-request-uses-io-provider.IoProvider",
+          "objectTypeApiName": "HttpRequestRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "target",
+          "cardinality": "ONE",
+          "displayName": "target",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ScanTarget.scan-target-uses-io-provider.IoProvider",
           "objectTypeApiName": "ScanTarget",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencingRequests",
+          "apiName": "capture",
           "cardinality": "ONE",
-          "displayName": "referencingRequests",
+          "displayName": "capture",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HttpRequestRecord.http-request-uses-provider.IoProvider",
-          "objectTypeApiName": "HttpRequestRecord",
+          "linkTypeRid": "ri.PacketCapture.packet-capture-uses-io-provider.IoProvider",
+          "objectTypeApiName": "PacketCapture",
           "status": "ACTIVE"
         }
       ],
@@ -1320,7 +1558,7 @@
         "aliases": [],
         "apiName": "IoProvider",
         "datasources": [],
-        "description": "An injected IO provider implementing the sec.io protocol for ambient-authority-free network access.",
+        "description": "A registered IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection.",
         "displayName": "IO Provider",
         "icon": {
           "color": "#2D72D2",
@@ -1330,24 +1568,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "closeSupported": {
+          "active": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "CloseSupported",
-            "rid": "ri.IoProvider.closeSupported",
+            "displayName": "Active",
+            "rid": "ri.IoProvider.active",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "connectionOpen": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "ConnectionOpen",
-            "rid": "ri.IoProvider.connectionOpen",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IoProvider.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1414,6 +1652,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IoProvider.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "providerName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProviderName",
+            "rid": "ri.IoProvider.providerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "providerType": {
             "dataType": {
               "type": "string"
@@ -1426,24 +1688,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recvSupported": {
+          "registeredAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "RecvSupported",
-            "rid": "ri.IoProvider.recvSupported",
+            "displayName": "RegisteredAt",
+            "rid": "ri.IoProvider.registeredAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sendSupported": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "SendSupported",
-            "rid": "ri.IoProvider.sendSupported",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IoProvider.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1484,7 +1746,7 @@
     "PacketCapture": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1496,8 +1758,16 @@
           "apiName": "dissectResults",
           "cardinality": "MANY",
           "displayName": "dissectResults",
-          "linkTypeRid": "ri.PacketCapture.packet-capture-yields-dissect.DissectResult",
+          "linkTypeRid": "ri.PacketCapture.packet-capture-has-dissect-result.DissectResult",
           "objectTypeApiName": "DissectResult",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "providers",
+          "cardinality": "MANY",
+          "displayName": "providers",
+          "linkTypeRid": "ri.PacketCapture.packet-capture-uses-io-provider.IoProvider",
+          "objectTypeApiName": "IoProvider",
           "status": "ACTIVE"
         }
       ],
@@ -1505,7 +1775,7 @@
         "aliases": [],
         "apiName": "PacketCapture",
         "datasources": [],
-        "description": "A captured pcap dataset containing raw network frames for protocol dissection.",
+        "description": "A captured pcap file or stream subject to protocol dissection via sec.pkt.",
         "displayName": "Packet Capture",
         "icon": {
           "color": "#2D72D2",
@@ -1515,12 +1785,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "captureId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CaptureId",
-            "rid": "ri.PacketCapture.captureId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PacketCapture.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "captureDurationMs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CaptureDurationMs",
+            "rid": "ri.PacketCapture.captureDurationMs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "captureSource": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CaptureSource",
+            "rid": "ri.PacketCapture.captureSource",
             "status": {
               "type": "active"
             },
@@ -1545,6 +1839,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PacketCapture.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dissected": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Dissected",
+            "rid": "ri.PacketCapture.dissected",
             "status": {
               "type": "active"
             },
@@ -1587,18 +1893,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "frameCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "FrameCount",
-            "rid": "ri.PacketCapture.frameCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1611,12 +1905,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "protocolBreakdown": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProtocolBreakdown",
-            "rid": "ri.PacketCapture.protocolBreakdown",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PacketCapture.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "packetCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PacketCount",
+            "rid": "ri.PacketCapture.packetCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PacketCapture.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1657,7 +1975,7 @@
     "ScanPolicy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1666,20 +1984,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetedTargets",
+          "apiName": "target",
           "cardinality": "ONE",
-          "displayName": "targetedTargets",
+          "displayName": "target",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.ScanTarget.scan-target-has-policy.ScanPolicy",
           "objectTypeApiName": "ScanTarget",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "gatedRequests",
-          "cardinality": "MANY",
-          "displayName": "gatedRequests",
-          "linkTypeRid": "ri.ScanPolicy.scan-policy-gates-http-request.HttpRequestRecord",
-          "objectTypeApiName": "HttpRequestRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1687,7 +1997,7 @@
         "aliases": [],
         "apiName": "ScanPolicy",
         "datasources": [],
-        "description": "A policy gate governing whether active scanning is permitted against a target network.",
+        "description": "Policy gate controlling whether active network connections are permitted for a given scan target.",
         "displayName": "Scan Policy",
         "icon": {
           "color": "#2D72D2",
@@ -1709,12 +2019,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "capabilityBleScan": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "CapabilityBleScan",
-            "rid": "ri.ScanPolicy.capabilityBleScan",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScanPolicy.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1781,24 +2091,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "policyEffectiveFrom": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "PolicyEffectiveFrom",
-            "rid": "ri.ScanPolicy.policyEffectiveFrom",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScanPolicy.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "policyId": {
+          "policyName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PolicyId",
-            "rid": "ri.ScanPolicy.policyId",
+            "displayName": "PolicyName",
+            "rid": "ri.ScanPolicy.policyName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScanPolicy.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.ScanPolicy.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1839,7 +2173,7 @@
     "ScanTarget": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1848,19 +2182,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingPolicies",
+          "apiName": "policies",
           "cardinality": "MANY",
-          "displayName": "governingPolicies",
+          "displayName": "policies",
           "linkTypeRid": "ri.ScanTarget.scan-target-has-policy.ScanPolicy",
           "objectTypeApiName": "ScanPolicy",
           "status": "ACTIVE"
         },
         {
-          "apiName": "injectedProviders",
+          "apiName": "providers",
           "cardinality": "MANY",
-          "displayName": "injectedProviders",
-          "linkTypeRid": "ri.ScanTarget.scan-target-uses-provider.IoProvider",
+          "displayName": "providers",
+          "linkTypeRid": "ri.ScanTarget.scan-target-uses-io-provider.IoProvider",
           "objectTypeApiName": "IoProvider",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.security-toolkit-to-repository-anchor.ScanTarget",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.security-toolkit-to-canonical-parent.ScanTarget",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1868,7 +2220,7 @@
         "aliases": [],
         "apiName": "ScanTarget",
         "datasources": [],
-        "description": "A host or network entity designated as a target for port scanning operations.",
+        "description": "A network host or IP range designated for port scanning via sec.scan.",
         "displayName": "Scan Target",
         "icon": {
           "color": "#2D72D2",
@@ -1878,6 +2230,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScanTarget.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1962,12 +2326,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "portRange": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PortRange",
-            "rid": "ri.ScanTarget.portRange",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScanTarget.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "portRangeEnd": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PortRangeEnd",
+            "rid": "ri.ScanTarget.portRangeEnd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "portRangeStart": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PortRangeStart",
+            "rid": "ri.ScanTarget.portRangeStart",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScanTarget.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2016,54 +2416,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "securityToolkitGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "securityToolkitGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.security-toolkit-to-repository-anchor.ScanTarget",
+          "objectTypeApiName": "ScanTarget",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "securityToolkitDomainItems",
+          "cardinality": "MANY",
+          "displayName": "securityToolkitDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.security-toolkit-to-canonical-parent.ScanTarget",
+          "objectTypeApiName": "ScanTarget",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSecurityToolkit",
-    "description": "Ontology for the security-toolkit pure-Clojure tooling suite covering port scanning, packet dissection, and HTTP request analysis with provider-seam injection.",
+    "description": "Governed ontology for the security-toolkit suite covering port scanning, packet dissection, HTTP request analysis, and IO provider management with policy-gated execution.",
     "displayName": "Security Toolkit Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-security-toolkit-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

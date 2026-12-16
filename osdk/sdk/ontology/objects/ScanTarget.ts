@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScanPolicy } from './ScanPolicy.js';
 import type { IoProvider } from './IoProvider.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +20,7 @@ import type {
 
 export namespace ScanTarget {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -25,17 +28,28 @@ export namespace ScanTarget {
     | 'governanceStatus'
     | 'hostAddress'
     | 'lastScanTimestamp'
-    | 'portRange'
+    | 'ontologyVerificationState'
+    | 'portRangeEnd'
+    | 'portRangeStart'
+    | 'repositoryAnchorId'
     | 'scanApproved'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingPolicies: ScanPolicy.ObjectSet;
-    readonly injectedProviders: IoProvider.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly policies: ScanPolicy.ObjectSet;
+    readonly providers: IoProvider.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +95,27 @@ export namespace ScanTarget {
     /**
      *   property status: active
      *
-     *   display name: 'PortRange'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly portRange: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PortRangeEnd'
+     */
+    readonly portRangeEnd: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PortRangeStart'
+     */
+    readonly portRangeStart: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +164,7 @@ export interface ScanTarget extends $ObjectTypeDefinition {
     strictProps: ScanTarget.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScanTarget';
-    description: 'A host or network entity designated as a target for port scanning operations.';
+    description: 'A network host or IP range designated for port scanning via sec.scan.';
     displayName: 'Scan Target';
     icon: {
       type: 'blueprint';
@@ -141,19 +173,27 @@ export interface ScanTarget extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPolicies: $ObjectMetadata.Link<ScanPolicy, true>;
-      injectedProviders: $ObjectMetadata.Link<IoProvider, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      policies: $ObjectMetadata.Link<ScanPolicy, true>;
+      providers: $ObjectMetadata.Link<IoProvider, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +239,27 @@ export interface ScanTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PortRange'
+       *   display name: 'OntologyVerificationState'
        */
-      portRange: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PortRangeEnd'
+       */
+      portRangeEnd: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PortRangeStart'
+       */
+      portRangeStart: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-security-toolkit" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-security-toolkit-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.securitytoolkitscan" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.securitytoolkit" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiSecurityToolkit" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Security Toolkit Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the security-toolkit pure-Clojure tooling suite covering port scanning, packet dissection, and HTTP request analysis with provider-seam injection." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/security-toolkit-scan-osdk/1" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the security-toolkit suite covering port scanning, packet dissection, HTTP request analysis, and IO provider management with policy-gated execution." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "securityToolkitToRepositoryAnchor",
+    "fromObject": "ScanTarget",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "securityToolkitToCanonicalParent",
+    "fromObject": "ScanTarget",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
+export const SDK_PACKAGE_NAME = "@itonami/security-toolkit-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -18,10 +40,10 @@ export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
   "ScanTarget": "entityId",
+  "ScanPolicy": "entityId",
   "PacketCapture": "entityId",
   "HttpRequestRecord": "entityId",
   "IoProvider": "entityId",
-  "ScanPolicy": "entityId",
   "DissectResult": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
@@ -29,20 +51,20 @@ export const ACTION_BINDINGS = {
     "objectType": "ScanTarget",
     "primaryKey": "entityId"
   },
-  "initiate-packet-dissect": {
-    "objectType": "PacketCapture",
+  "revoke-scan-approval": {
+    "objectType": "ScanTarget",
     "primaryKey": "entityId"
   },
-  "replay-http-request": {
-    "objectType": "HttpRequestRecord",
+  "initiate-packet-dissect": {
+    "objectType": "PacketCapture",
     "primaryKey": "entityId"
   },
   "register-io-provider": {
     "objectType": "IoProvider",
     "primaryKey": "entityId"
   },
-  "revoke-scan-approval": {
-    "objectType": "ScanTarget",
+  "replay-http-request": {
+    "objectType": "HttpRequestRecord",
     "primaryKey": "entityId"
   }
 } as const;

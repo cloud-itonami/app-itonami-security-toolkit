@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ScanTarget } from './ScanTarget.js';
 import type { HttpRequestRecord } from './HttpRequestRecord.js';
+import type { ScanTarget } from './ScanTarget.js';
+import type { PacketCapture } from './PacketCapture.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +19,40 @@ import type {
 
 export namespace IoProvider {
   export type PropertyKeys =
-    | 'closeSupported'
-    | 'connectionOpen'
+    | 'active'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'providerName'
     | 'providerType'
-    | 'recvSupported'
-    | 'sendSupported'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencingRequests: $SingleLinkAccessor<HttpRequestRecord>;
-    readonly targetedTargets: $SingleLinkAccessor<ScanTarget>;
+    readonly capture: $SingleLinkAccessor<PacketCapture>;
+    readonly request: $SingleLinkAccessor<HttpRequestRecord>;
+    readonly target: $SingleLinkAccessor<ScanTarget>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CloseSupported'
+     *   display name: 'Active'
      */
-    readonly closeSupported: $PropType['boolean'] | undefined;
+    readonly active: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConnectionOpen'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly connectionOpen: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +86,33 @@ export namespace IoProvider {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProviderName'
+     */
+    readonly providerName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProviderType'
      */
     readonly providerType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecvSupported'
+     *   display name: 'RegisteredAt'
      */
-    readonly recvSupported: $PropType['boolean'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SendSupported'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sendSupported: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +155,7 @@ export interface IoProvider extends $ObjectTypeDefinition {
     strictProps: IoProvider.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IoProvider';
-    description: 'An injected IO provider implementing the sec.io protocol for ambient-authority-free network access.';
+    description: 'A registered IO provider implementing the sec.io protocol for socket, capture, or TLS upstream injection.';
     displayName: 'IO Provider';
     icon: {
       type: 'blueprint';
@@ -148,14 +164,15 @@ export interface IoProvider extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencingRequests: $ObjectMetadata.Link<HttpRequestRecord, false>;
-      targetedTargets: $ObjectMetadata.Link<ScanTarget, false>;
+      capture: $ObjectMetadata.Link<PacketCapture, false>;
+      request: $ObjectMetadata.Link<HttpRequestRecord, false>;
+      target: $ObjectMetadata.Link<ScanTarget, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +181,15 @@ export interface IoProvider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CloseSupported'
+       *   display name: 'Active'
        */
-      closeSupported: $PropertyDef<'boolean', 'nullable', 'single'>;
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConnectionOpen'
+       *   display name: 'CanonicalTargetId'
        */
-      connectionOpen: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +223,33 @@ export interface IoProvider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProviderName'
+       */
+      providerName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProviderType'
        */
       providerType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecvSupported'
+       *   display name: 'RegisteredAt'
        */
-      recvSupported: $PropertyDef<'boolean', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SendSupported'
+       *   display name: 'RepositoryAnchorId'
        */
-      sendSupported: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
