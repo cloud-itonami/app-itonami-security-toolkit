@@ -1,14 +1,12 @@
 #!/usr/bin/env kbb
-;; test runner for security-toolkit (kbb --backend sci, per ADR-2609112000)
+;; test runner for security-toolkit: `node scripts/suite.mts`
+;; One run-tests call, so its own summary line covers every namespace.
+;; (This file used to add up the return values itself, which carry no counts:
+;; it printed "total fail+error: 0" also when a test had failed.)
 (require '[kotoba.test :as t]
          'sec.scan-test
          'sec.http-test
          'sec.pkt-test
          'sec.pure-cljc-test)
 
-(let [namespaces ['sec.scan-test 'sec.http-test 'sec.pkt-test 'sec.pure-cljc-test]
-      results (doall (map #(t/run-tests %) namespaces))
-      bad (reduce (fn [acc {:keys [fail error]}] (+ acc fail error)) 0 results)]
-  (println "total fail+error:" bad)
-  (when-not (zero? bad)
-    (throw (ex-info "tests failed" {:bad bad}))))
+(t/run-tests 'sec.scan-test 'sec.http-test 'sec.pkt-test 'sec.pure-cljc-test)
