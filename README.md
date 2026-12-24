@@ -49,5 +49,8 @@ tooling を pure `.cljk`(旧 `.cljc`) で**。ADR-2609051100（superproject `90-
 ## test
 
 ```bash
-kbb --backend sci --classpath src:test test/run.cljk
+node scripts/suite.mts --fetch   # 一度だけ。engine と library を固定 commit で取得
+node scripts/suite.mts           # test/run.cljk を実行（以後 network 不要）
 ```
+
+Awai CI の `suite` job が PR ごとに同じ command を実行する。
