@@ -5,6 +5,13 @@
   the exact wire bytes through the seam (see RequestLog)."
   (:require [sec.io :as io]))
 
+(defn approved
+  "opts with an approval for these hosts and ports added."
+  [opts hosts ports]
+  (assoc opts :now 1000
+         :approval {:id "test" :expires-at 2000
+                    :targets (mapv (fn [h] {:host h :ports ports}) hosts)}))
+
 (defprotocol RequestLog
   "Test-side read-back seam: what the fake provider was asked to send.
   Implemented by fake-provider. The log survives close-conn, so tests can

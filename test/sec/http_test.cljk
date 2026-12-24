@@ -54,7 +54,7 @@
 (deftest send-request-test
   (let [p (fake/fake-provider {:responses {"example.com:80" "HTTP/1.1 200 OK\r\nX-Tag: t\r\n\r\nok"}})
         req (http/parse-request "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n")
-        resp (http/send-request req {:provider p :host "example.com" :port 80})]
+        resp (http/send-request req (fake/approved {:provider p :host "example.com" :port 80} ["example.com"] [80]))]
     (is (= 200 (:status resp)))
     (is (= "t" (get-in resp [:headers "x-tag"])))
     (is (= "ok" (:body resp)))))
@@ -108,7 +108,7 @@
   (let [pf (fake/fake-provider {:responses {"h:80" "HTTP/1.1 200 OK\r\n\r\nok"}})
         raw "GET /x HTTP/1.1\r\nHost: original\r\nX-Tag: a\r\nX-Tag: b\r\nContent-Length: 4\r\n\r\nbody"
         req (http/parse-request raw)
-        resp (http/send-request req {:provider pf :host "h" :port 80})
+        resp (http/send-request req (fake/approved {:provider pf :host "h" :port 80} ["h"] [80]))
         sent (fake/recorded-requests pf)]
     (is (= 200 (:status resp)))
     (is (= 1 (count sent)) "exactly one request must cross the seam")
@@ -164,12 +164,12 @@
 (deftest send-request-timeout-ms-passthrough-test
   (let [req (http/parse-request "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n")]
     (let [p (fake/fake-provider {:responses {"example.com:80" "HTTP/1.1 200 OK\r\n\r\nok"}})
-          resp (http/send-request req {:provider p :host "example.com" :port 80 :timeout-ms 1234})]
+          resp (http/send-request req (fake/approved {:provider p :host "example.com" :port 80 :timeout-ms 1234} ["example.com"] [80]))]
       (is (= 200 (:status resp)) "request must still complete normally")
       (is (= [1234] (fake/recorded-timeouts p))
           "explicit :timeout-ms must reach recv-bytes unchanged, exactly once"))
     (let [p (fake/fake-provider {:responses {"example.com:80" "HTTP/1.1 200 OK\r\n\r\nok"}})]
-      (http/send-request req {:provider p :host "example.com" :port 80})
+      (http/send-request req (fake/approved {:provider p :host "example.com" :port 80} ["example.com"] [80]))
       (is (= [5000] (fake/recorded-timeouts p))
           "omitted :timeout-ms must fall through to the documented 5000 default"))))
 
@@ -183,12 +183,12 @@
 (deftest send-request-port-default-test
   (let [req (http/parse-request "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n")]
     (let [p (fake/fake-provider {:responses {"example.com:80" "HTTP/1.1 200 OK\r\n\r\nok-80"}})]
-      (let [resp (http/send-request req {:provider p :host "example.com"})]
+      (let [resp (http/send-request req (fake/approved {:provider p :host "example.com"} ["example.com"] [80]))]
         (is (= 200 (:status resp)) "omitted :port must still complete")
         (is (= "ok-80" (:body resp))
             "omitted :port must fall through to the documented 80 default")))
     (let [p (fake/fake-provider {:responses {"example.com:8080" "HTTP/1.1 200 OK\r\n\r\nok-8080"}})]
-      (let [resp (http/send-request req {:provider p :host "example.com" :port 8080})]
+      (let [resp (http/send-request req (fake/approved {:provider p :host "example.com" :port 8080} ["example.com"] [8080]))]
         (is (= "ok-8080" (:body resp))
             "explicit non-80 :port must reach the provider unchanged")))))
 

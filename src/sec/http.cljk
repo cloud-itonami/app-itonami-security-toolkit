@@ -108,11 +108,13 @@
 
 (defn send-request
   "Send a parsed request through a sec.io provider. Returns parsed response.
-  opts: {:provider p :host h :port n (default 80) :timeout-ms n}"
+  opts: {:provider p :host h :port n (default 80) :timeout-ms n
+         :approval {...} :now ms}   ; must name host and port (sec.io/approve!)"
   [{:keys [method path headers body] :as req} opts]
   (let [provider (io/provider! opts)
         host (:host opts)
         port (or (:port opts) 80)
+        _ (io/approve! opts [{:host host :port port}])
         host-hdr (or (get headers "host") host)
         wire (render-request (assoc req :headers (assoc headers "host" host-hdr)))
         {:keys [conn-id]} (io/open-conn provider host port)]

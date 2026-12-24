@@ -26,14 +26,15 @@
 
 (deftest connect-scan-test
   (let [rs (scan/connect-scan {:hosts ["example.com"] :ports [80 22 443]}
-                              {:provider p})]
+                              (fake/approved {:provider p} ["example.com"] [80 22 443]))]
     (is (= {:host "example.com" :port 80 :state :open}
            (first (scan/open-ports rs))))
     (is (= :closed (:state (first (filter #(= 22 (:port %)) rs)))))
     (is (= :filtered (:state (first (filter #(= 443 (:port %)) rs)))))))
 
 (deftest host-sweep-test
-  (let [rs (scan/host-sweep {:hosts ["example.com"] :ports [80 22 443]} {:provider p})]
+  (let [rs (scan/host-sweep {:hosts ["example.com"] :ports [80 22 443]}
+                            (fake/approved {:provider p} ["example.com"] [80 22 443]))]
     (is (= [{:host "example.com" :alive? true}] rs))))
 
 ;; conformance 2: classify-connect must produce all four nmap states
@@ -57,7 +58,8 @@
 ;; conformance 2 (scan level): one provider run must observe all reachable
 ;; states end to end — open (answered), closed (refused), filtered (silent).
 (deftest connect-scan-state-coverage-test
-  (let [rs (scan/connect-scan {:hosts ["h"] :ports [80 22 443]} {:provider p})]
+  (let [rs (scan/connect-scan {:hosts ["h"] :ports [80 22 443]}
+                              (fake/approved {:provider p} ["h"] [80 22 443]))]
     (is (= #{:open :closed :filtered} (set (map :state rs))))
     (is (= 3 (count rs)))
     (is (= #{"h"} (set (map :host rs))))))
@@ -72,7 +74,7 @@
 ;; collapsed to :filtered via the else->{:timeout true} path.
 (deftest unknown-result-observable-test
   (let [pu (fake/fake-provider {:unknown #{8080}})
-        rs (scan/connect-scan {:hosts ["h"] :ports [8080]} {:provider pu})]
+        rs (scan/connect-scan {:hosts ["h"] :ports [8080]} (fake/approved {:provider pu} ["h"] [8080]))]
     (is (= 1 (count rs)))
     (is (= :unknown (:state (first rs)))
         "unrecognized provider shape must surface as :unknown, not :filtered")))
@@ -85,7 +87,7 @@
 ;; classification is a pure function of the result shape, not of timing.
 (deftest unknown-result-deterministic-test
   (let [pu (fake/fake-provider {:unknown #{8080}})
-        run #(-> (scan/connect-scan {:hosts ["h"] :ports [8080]} {:provider pu})
+        run #(-> (scan/connect-scan {:hosts ["h"] :ports [8080]} (fake/approved {:provider pu} ["h"] [8080]))
                  first :state)]
     (is (= (run) (run)))))
 
@@ -125,10 +127,42 @@
 (deftest on-result-callback-test
   (let [seen (atom [])
         rs (scan/connect-scan {:hosts ["h"] :ports [80 22]}
-                              {:provider p
-                               :on-result (fn [r] (swap! seen conj r))})]
+                              (fake/approved {:provider p
+                                              :on-result (fn [r] (swap! seen conj r))}
+                                             ["h"] [80 22]))]
     (is (= 2 (count rs)))
     (is (= 2 (count @seen))
         "on-result must fire once per result")
     (is (= rs @seen)
         "callback receives the same result maps the scan returns")))
+
+;; conformance 6 (issue #14): a provider alone opens nothing. The counting
+;; provider proves that a refused call never reached open-conn.
+(deftest approval-required-before-any-connection-test
+  (let [opened (atom [])
+        counting (reify io/IOProvider
+                   (open-conn [_ host port] (swap! opened conj [host port]) {:refused true})
+                   (send-bytes [_ _ _] {:bytes-sent 0})
+                   (recv-bytes [_ _ _] {:timeout true})
+                   (close-conn [_ _] {}))
+        spec {:hosts ["a" "b"] :ports [80 22]}
+        good (fake/approved {:provider counting} ["a" "b"] [80 22])
+        req {:method "GET" :path "/" :headers {} :body ""}
+        refusal (fn [thunk] (try (thunk) nil (catch :default e (ex-data e))))]
+    (doseq [[reason opts] [[:approval-required (dissoc good :approval)]
+                           [:approval-without-id (assoc-in good [:approval :id] "")]
+                           [:approval-without-time (dissoc good :now)]
+                           [:approval-without-time (update good :approval dissoc :expires-at)]
+                           [:approval-expired (assoc good :now 2000)]
+                           [:target-not-approved (fake/approved good ["a"] [80 22])]
+                           [:target-not-approved (fake/approved good ["a" "b"] [80])]]
+            [what call] [["connect-scan" #(scan/connect-scan spec opts)]
+                         ["host-sweep" #(scan/host-sweep spec opts)]
+                         ["send-request" #(http/send-request req (assoc opts :host "b" :port 22))]]]
+      (let [data (refusal call)]
+        (is (= [:sec.io/approval-required reason] [(:kind data) (:reason data)]) (str what " " reason))))
+    (is (= [] @opened) "one missing target stops the whole call")
+    (is (= [{:host "b" :port 22} {:host "b" :port 80}]
+           (:denied (refusal #(scan/connect-scan spec (fake/approved good ["a"] [80 22]))))))
+    (scan/connect-scan spec good)
+    (is (= [["a" 22] ["a" 80] ["b" 22] ["b" 80]] @opened))))
