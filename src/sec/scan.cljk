@@ -54,17 +54,21 @@
       :else        {:timeout true})))
 
 (defn connect-scan
-  "Scan the plan, classify each port. Provider is mandatory.
-  opts: {:provider p :on-result (fn [{:keys [host port state]}])}"
+  "Scan the plan, classify each port. A provider and an approval that names
+  every host and port of the plan are mandatory (see sec.io/approve!).
+  opts: {:provider p :approval {...} :now ms
+         :on-result (fn [{:keys [host port state]}])}"
   [spec opts]
   (let [provider (io/provider! opts)
+        work (plan spec)
+        _ (io/approve! opts work)
         on-result (:on-result opts (fn [_]))
         results (mapv (fn [{:keys [host port] :as item}]
                         (let [state (classify-connect (try-connect provider host port))
                               r (assoc item :state state)]
                           (on-result r)
                           r))
-                      (plan spec))]
+                      work)]
     results))
 
 (defn open-ports

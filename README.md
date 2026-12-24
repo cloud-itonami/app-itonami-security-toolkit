@@ -12,9 +12,11 @@ tooling を pure `.cljk`(旧 `.cljc`) で**。ADR-2609051100（superproject `90-
 
 - **pure `.cljk`(旧 `.cljc`)。ambient authority を持たない。** 生 socket / raw capture /
   TLS upstream は `sec.io` protocol（`open-conn` / `send` / `recv` / `close`）を
-  通して注入する。JVM/nbb 用の参照 provider は `sec.io.jvm` / `sec.io.node`。
-- scan 対象への実接続は op 側 policy gate（`:approval-required` 既定、
-  `capability-ble-scan` と同型）を通す。無許可 network への攻撃的 scan は非目標。
+  通して注入する。実 socket を開く provider はこの repo に無い。使う側が実装して渡す
+  （形は test 側の `sec.io.fake` を参照）。
+- 実接続は `sec.io/approve!` を通す（`:approval-required` 既定、
+  `capability-ble-scan` と同型）。host と port をすべて名指しした期限付きの承認が
+  無ければ、最初の接続の前に全体を拒否する。無許可 network への攻撃的 scan は非目標。
 - GUI は無い。dissect と構成は data（EDN map）で出す。
 
 ## 使い方
@@ -25,7 +27,11 @@ tooling を pure `.cljk`(旧 `.cljc`) で**。ADR-2609051100（superproject `90-
 ;; spec は map（:hosts / :ports）。provider は inject 必須（deny-by-default）。
 ;; ここでは test suite 同梱の test 側 fake (sec.io.fake/fake-provider、main には無い) を使う。実運用では sec.io/IOProvider を実装して渡す。
 (scan/connect-scan {:hosts ["127.0.0.1"] :ports [80 443 8080]}
-                   {:provider my-provider})
+                   {:provider my-provider
+                    ;; 承認が無い・期限切れ・対象外が 1 件でもあれば何も接続しない
+                    :approval {:id "change-123" :expires-at 1766700000000
+                               :targets [{:host "127.0.0.1" :ports [80 443 8080]}]}
+                    :now 1766610000000})
 ;=> [{:host "127.0.0.1", :port 80,   :state :open}
 ;    {:host "127.0.0.1", :port 443,  :state :closed}
 ;    {:host "127.0.0.1", :port 8080, :state :filtered}]
