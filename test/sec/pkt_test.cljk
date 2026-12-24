@@ -356,7 +356,11 @@
       (doseq [endian [:little :big]]
         (let [fr (first (pkt/dissect-pcap (pcap-wrap b {:endian endian})))]
           (is (= {:version 4 :ihl 24 :total-length 44 :ttl 42
-                  :protocol "TCP" :src "192.168.1.100" :dst "192.168.1.200"}
+                  :protocol "TCP" :src "192.168.1.100" :dst "192.168.1.200"
+                  ;; this fixture stores checksum 0 and carries 16 of the 20
+                  ;; TCP bytes that total-length 44 announces
+                  :header-checksum "0000" :header-checksum-valid false
+                  :truncated true}
                  (:ip fr))
               (str endian "-endian pcap must not perturb IPv4 header parsing"))
           (is (= 443 (get-in fr [:l4 :src-port]))))))))
@@ -373,8 +377,8 @@
 ;;  - caplen 1: the record walk desyncs into the frame bytes as if they were
 ;;    headers and chokes on a phantom huge caplen — a probe of this shape
 ;;    hit the 120s timeout without finishing. NOT an out-of-bounds read at
-;;    the header level (1 <= remaining), so the guard below does not cover
-;;    it; issue #30 tracks the desync class (caplen < Ethernet header).
+;;    the header level (1 <= remaining); dissect-pcap-impossible-caplen-test
+;;    covers that class (caplen < Ethernet header).
 ;; The guard must carry {:kind ::pkt/truncated-record :caplen :available}
 ;; like the linktype rejection does (:kind ::pkt/linktype), so failures are
 ;; classified rather than guessed.
@@ -395,9 +399,8 @@
             (str label ": ex-data must carry the lying caplen"))
         (is (= 50 (:available (ex-data err)))
             (str label ": ex-data must carry the bytes actually available")))))
-  ;; the caplen=0/1 desync class is NOT covered here by design: those are
-  ;; within bounds, so the guard lets them through — residual structure TBD
-  ;; in issue #30.
+  ;; caplen values that fit in the file but are impossible: see
+  ;; dissect-pcap-impossible-caplen-test.
   )
 
 ;; boundary control: caplen <= remaining bytes must NOT be rejected —
@@ -415,3 +418,132 @@
       (is (= 50 (:origlen fr)))
       (is (= 80 (get-in fr [:l4 :dst-port]))
           "snaplen-style caplen < origlen must still dissect the prefix"))))
+
+;; ── untrusted lengths (issues #30 #33 #35 #37 #44 #46) ──────────────────
+
+(defn- be16 [n] [(quot n 256) (mod n 256)])
+
+(defn- ip-frame
+  "Ethernet + IPv4 (20-byte header, correct header checksum) + `l4` bytes."
+  [proto l4 & [{:keys [total-length fragment first-byte] :or {fragment 0 first-byte 0x45}}]]
+  (let [eth [0 1 2 3 4 5 6 7 8 9 10 11 0x08 0x00]
+        head (fn [sum] (concat [first-byte 0] (be16 (or total-length (+ 20 (count l4))))
+                               [0 1] (be16 fragment) [64 proto] (be16 sum)
+                               [10 0 0 1 10 0 0 2]))
+        sum (pkt/compute-ipv4-header-checksum (byte-array* (head 0)) 0 20)]
+    (byte-array* (concat eth (head sum) l4))))
+
+(defn- tcp-segment [checksum payload]
+  (concat [0x11 0x5c 0 80, 0 0 0 1, 0 0 0 2, 0x50 0x12 0x20 0] (be16 checksum) [0 0] payload))
+
+(defn- tcp-frame [payload & [opts]]
+  (let [zero (ip-frame 6 (tcp-segment 0 payload))]
+    (ip-frame 6 (tcp-segment (pkt/compute-tcp-checksum zero 14 34 (+ 20 (count payload))) payload) opts)))
+
+(defn- cut [b n] (byte-array* (take n (seq b))))
+
+(defn- numbers [x] (filter number? (tree-seq coll? seq x)))
+
+(deftest every-prefix-of-a-frame-is-read-without-invented-values-test
+  (doseq [[label whole] [["tcp" (tcp-frame [1 2 3])] ["udp" (eth+ipv4+udp-bytes)]]
+          :let [full (pkt/dissect-frame whole)]
+          n (range 14 (count (seq whole)))
+          :let [f (pkt/dissect-frame (cut whole n))]]
+    (testing (str label " cut to " n)
+      (is (every? #(and (= % %) (>= % 0)) (numbers f)) "no NaN")
+      (is (not (re-find #"NaN|undefined|null|proto-|\.\." (pr-str f))))
+      (is (true? (get-in f [:ip :truncated])))
+      (is (nil? (get-in f [:l4 :checksum-valid])) "no verdict on bytes that are missing")
+      ;; every field that is reported is the field of the whole frame
+      (is (= (select-keys (:ip full) (keys (dissoc (:ip f) :truncated))) (dissoc (:ip f) :truncated)))
+      (is (= (select-keys (:l4 full) (keys (dissoc (:l4 f) :truncated))) (dissoc (or (:l4 f) {}) :truncated)))))
+  (is (= {:truncated true} (:ip (pkt/dissect-frame (cut (tcp-frame []) 33)))))
+  (is (= {:truncated true} (:l4 (pkt/dissect-frame (cut (tcp-frame []) 34)))))
+  (is (= {:src-port 4444 :dst-port 80 :truncated true}
+         (:l4 (pkt/dissect-frame (cut (tcp-frame []) 40))))))
+
+(deftest frame-shorter-than-ethernet-test
+  (doseq [n [0 1 13]]
+    (let [e (try (pkt/dissect-frame (cut (tcp-frame []) n)) (catch :default e e))]
+      (is (= {:kind :sec.pkt/truncated-frame :length n :minimum 14} (ex-data e))))))
+
+(deftest dissect-pcap-impossible-caplen-test
+  (let [frame (tcp-frame [])]
+    (doseq [caplen [0 1 8 13]]
+      (let [e (try (pkt/dissect-pcap (pcap-wrap frame {:caplen caplen})) (catch :default e e))]
+        ;; the error names the value that lies, not one read after losing step
+        (is (= {:kind :sec.pkt/invalid-record :frame 1 :caplen caplen :origlen 54 :minimum 14}
+               (ex-data e)))))
+    (testing "captured more than was on the wire"
+      (let [pc (pcap-wrap (byte-array* (concat (seq frame) (repeat 10 0))) {:caplen 60})]
+        (aset pc 36 54)
+        (is (= :sec.pkt/invalid-record
+               (:kind (ex-data (try (pkt/dissect-pcap pc) (catch :default e e))))))))
+    (testing "shortest legal record"
+      (is (= 14 (:caplen (first (pkt/dissect-pcap (pcap-wrap (cut frame 14))))))))))
+
+(deftest declared-length-test
+  (testing "shorter capture than total-length announces"
+    (let [f (pkt/dissect-frame (tcp-frame [] {:total-length 600}))]
+      (is (true? (get-in f [:ip :truncated])))
+      (is (= 80 (get-in f [:l4 :dst-port])))
+      (is (not (contains? (:l4 f) :checksum-valid)))))
+  (testing "Ethernet padding is not part of the segment"
+    (let [f (pkt/dissect-frame (byte-array* (concat (seq (tcp-frame [])) (repeat 6 0xff))))]
+      (is (not (contains? (:ip f) :truncated)))
+      (is (true? (get-in f [:l4 :checksum-valid])))))
+  (testing "total length 0 (segmentation offload) is unknown, not wrong"
+    (let [f (pkt/dissect-frame (tcp-frame [] {:total-length 0}))]
+      (is (= 80 (get-in f [:l4 :dst-port])))
+      (is (not-any? #(contains? (:ip f) %) [:truncated :malformed]))
+      (is (not-any? #(contains? (:l4 f) %) [:truncated :checksum-valid]))))
+  (testing "headers that contradict themselves have no layer 4"
+    (doseq [opts [{:first-byte 0x44} {:first-byte 0x65} {:total-length 19}]]
+      (let [f (pkt/dissect-frame (tcp-frame [] opts))]
+        (is (true? (get-in f [:ip :malformed])))
+        (is (not (contains? f :l4))))))
+  (testing "UDP length beyond the datagram"
+    (let [f (pkt/dissect-frame (ip-frame 17 [0 1 0 2 0 200 1 1]))]
+      (is (true? (get-in f [:l4 :malformed])))
+      (is (not (contains? (:l4 f) :checksum-valid))))))
+
+(deftest fragment-test
+  (testing "a later fragment has no ports to read"
+    (let [f (pkt/dissect-frame (tcp-frame [] {:fragment 185}))]
+      (is (= 1480 (get-in f [:ip :fragment-offset])))
+      (is (not (contains? f :l4)))))
+  (testing "the first fragment has ports but no verdict"
+    (let [f (pkt/dissect-frame (tcp-frame [] {:fragment 0x2000}))]
+      (is (= 0 (get-in f [:ip :fragment-offset])))
+      (is (= 80 (get-in f [:l4 :dst-port])))
+      (is (not (contains? (:l4 f) :checksum-valid))))))
+
+(deftest checksum-verdicts-test
+  ;; header from RFC 1071 examples in common use: checksum 0xb861
+  (is (= 0xb861 (pkt/compute-ipv4-header-checksum
+                 (byte-array* [0x45 0 0 0x73 0 0 0x40 0 0x40 0x11 0 0 0xc0 0xa8 0 1 0xc0 0xa8 0 0xc7]) 0 20)))
+  (doseq [payload [[] [1] [1 2] (repeat 1001 0xff)]]
+    (let [b (tcp-frame payload)
+          f (pkt/dissect-frame b)]
+      (is (true? (get-in f [:ip :header-checksum-valid])))
+      (is (true? (get-in f [:l4 :checksum-valid])))
+      (is (= 4 (count (get-in f [:l4 :checksum]))))
+      (aset b 22 (int 63))
+      (is (false? (get-in (pkt/dissect-frame b) [:ip :header-checksum-valid])) "changed ttl")
+      (aset b 40 (int 9))
+      (is (false? (get-in (pkt/dissect-frame b) [:l4 :checksum-valid])) "changed seq")))
+  (testing "a UDP checksum that computes to zero is sent as ffff (RFC 768)"
+    ;; 0a00+0001+0a00+0002+0011+000a (pseudo-header) + 000a (length) + ebd7 = ffff
+    (let [seg (fn [sum] (concat [0 0 0 0 0 10] (be16 sum) [0xeb 0xd7]))
+          b (ip-frame 17 (seg 0xffff))]
+      (is (= 0xffff (pkt/compute-udp-checksum b 14 34)))
+      (is (true? (get-in (pkt/dissect-frame b) [:l4 :checksum-valid]))))))
+
+(deftest unsupported-protocols-are-named-test
+  (is (= {:layer :l4 :protocol "ICMP"} (:unsupported (pkt/dissect-frame (ip-frame 1 [8 0 0 0])))))
+  (is (= {:layer :l4 :protocol "proto-47"} (:unsupported (pkt/dissect-frame (ip-frame 47 [])))))
+  (doseq [[bytes protocol] [[[8 6] "ARP"] [[0x86 0xdd] "IPv6"] [[0x88 0xcc] "88cc"]]]
+    (let [f (pkt/dissect-frame (byte-array* (concat (repeat 12 0) bytes (repeat 46 0))))]
+      (is (= {:layer :l3 :protocol protocol} (:unsupported f)))
+      (is (not (contains? f :ip)))))
+  (is (not (contains? (pkt/dissect-frame (tcp-frame [])) :unsupported))))
